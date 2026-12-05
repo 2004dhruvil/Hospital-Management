@@ -1,48 +1,56 @@
 {% extends 'navigationbar.html' %}
 {% load static %}
+{% block title %}Add patient{% endblock %}
+{% block page_title %}Add patient{% endblock %}
 {% block body %}
-<body class="add-patient-bg">
 
-
-<div class="container page-container" style="max-width:400px;">
-    <h2 class="text-center">Add Patient</h2>
-    <br>
-    <form method="post">
-        {% csrf_token %}
-        <label>Patient Name</label>
-        <input type="text" class="form-control"  name="name" required>
-        
-        <label>Gender</label>
-        <input type="radio"  name="gender" value="Male" > Male
-        <input type="radio"  name="gender" value="Female" > Female
-         
-        <br>
-        <label>Contact</label>
-        <input type="text" class="form-control" name="mobile" required>
-        
-        <label>Address</label>
-        <textarea class="form-control" name="address" required></textarea>
-        
-        
-        <br>
-        
-        <input type="submit" value="submit" class="form-control btn btn-primary">
-    </form>
+<div class="page-head" data-reveal>
+  <div>
+    <span class="eyebrow">Patients</span>
+    <h1>Add a patient</h1>
+    <p>Register a walk-in patient. They won't have a portal login until they register themselves.</p>
+  </div>
+  <div class="page-actions"><a class="btn btn-ghost" href="{% url 'view_patient' %}"><i class="fa-solid fa-list"></i> All patients</a></div>
 </div>
 
+<form method="post" class="card form-card" data-reveal>
+  {% csrf_token %}
+  {% if error == "yes" %}<div class="alert alert-danger mb-3"><i class="fa-solid fa-circle-xmark"></i> Something went wrong. Check the details and try again.</div>{% endif %}
+
+  <div class="form-grid">
+    <div class="field span-2">
+      <label for="name">Patient name</label>
+      <div class="input-wrap"><i class="fa-regular fa-user"></i><input id="name" type="text" class="form-control" name="name" placeholder="Full name" required></div>
+    </div>
+    <div class="field span-2">
+      <span class="field-label">Gender</span>
+      <div class="seg">
+        <input type="radio" id="g-m" name="gender" value="Male" required><label for="g-m"><i class="fa-solid fa-mars"></i> Male</label>
+        <input type="radio" id="g-f" name="gender" value="Female"><label for="g-f"><i class="fa-solid fa-venus"></i> Female</label>
+      </div>
+    </div>
+    <div class="field span-2">
+      <label for="mobile">Contact</label>
+      <div class="input-wrap"><i class="fa-solid fa-phone"></i><input id="mobile" type="text" inputmode="numeric" class="form-control" name="mobile" placeholder="Mobile number" required></div>
+    </div>
+    <div class="field span-2">
+      <label for="address">Address</label>
+      <div class="input-wrap textarea"><i class="fa-solid fa-location-dot"></i><textarea id="address" class="form-control" name="address" placeholder="House, street, area, city" required></textarea></div>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary btn-lg"><i class="fa-solid fa-check"></i> Save patient</button>
+    <a class="btn btn-ghost btn-lg" href="{% url 'view_patient' %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
 {% if error == "no" %}
 <script>
-    alert('Record Saved Successfully');
-    window.location = "{% url 'view_patient' %}";
+  hmsToast('Patient saved successfully');
+  setTimeout(function(){ window.location = "{% url 'view_patient' %}"; }, 1300);
 </script>
 {% endif %}
-
-{% if error == "yes" %}
-<script>
-    alert('Something Went Wrong, Try Again');
-</script>
-{% endif %}
-
-{% endblock%}
-
-
+{% endblock %}

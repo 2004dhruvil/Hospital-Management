@@ -1,51 +1,73 @@
 {% extends 'navigationbar.html' %}
 {% load static %}
+{% block title %}Doctor dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
 {% block body %}
-<body class="doctor-bg">
 
-<div class='container page-container'>
-    <h2 class='text-center'>Doctor Dashboard</h2>
-    <p class="text-center">Welcome, <strong>{{ doctor.name }}</strong></p>
-    <br>
-    <div class="row">
-        <div class="col-md-4 card stat-card text-center">
-            <div class="stat-value">{{ upcoming }}</div>
-            <div class="stat-label">Upcoming Appointments</div>
-        </div>
-        <div class="col-md-4 card stat-card text-center">
-            <div class="stat-value">{{ patients_count }}</div>
-            <div class="stat-label">Patients</div>
-        </div>
-        <div class="col-md-4 card stat-card text-center">
-            <a class="btn" href="{% url 'doctor_appointments' %}">View All Appointments</a>
-        </div>
-    </div>
+<section class="welcome" data-reveal>
+  <div>
+    <span class="eyebrow">{{ doctor.specialization }}</span>
+    <h1>Welcome, Dr. {{ doctor.name }}</h1>
+    <p>Review new requests and keep your availability up to date so patients can book you.</p>
+  </div>
+  <a class="btn btn-light btn-lg" href="{% url 'doctor_availability' %}"><i class="fa-regular fa-clock"></i> Add a slot</a>
+</section>
 
-    <div class="card mt-4">
-        <h4>Next appointments</h4>
-        <table class="table table-hover" id="example">
-            <thead>
-                <tr>
-                    <th>Patient</th>
-                    <th>Date</th>
-                    <th>Time</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for a in appointments %}
-                <tr>
-                    <td>{{ a.patient.name }}</td>
-                    <td>{{ a.date1 }}</td>
-                    <td>{{ a.time1 }}</td>
-                </tr>
-                {% empty %}
-                <tr><td colspan="3">No upcoming appointments.</td></tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
+<div class="grid grid-3 mb-4">
+  <a class="card card-hover stat" href="{% url 'doctor_appointments' %}" data-reveal>
+    <div class="stat-top"><span class="stat-icon amber"><i class="fa-regular fa-calendar-check"></i></span><i class="fa-solid fa-arrow-right stat-go"></i></div>
+    <div class="stat-value" data-count="{{ upcoming }}">{{ upcoming }}</div>
+    <div class="stat-label">Total appointments</div>
+  </a>
+  <div class="card card-hover stat" data-reveal>
+    <div class="stat-top"><span class="stat-icon brand"><i class="fa-solid fa-hospital-user"></i></span></div>
+    <div class="stat-value" data-count="{{ patients_count }}">{{ patients_count }}</div>
+    <div class="stat-label">Patients</div>
+  </div>
+  <a class="card card-hover stat" href="{% url 'doctor_profile' %}" data-reveal>
+    <div class="stat-top"><span class="stat-icon teal"><i class="fa-solid fa-stethoscope"></i></span><i class="fa-solid fa-arrow-right stat-go"></i></div>
+    <div class="stat-value" style="font-size:26px;line-height:1.2">{{ doctor.specialization }}</div>
+    <div class="stat-label">Your specialization</div>
+  </a>
 </div>
 
+<div class="grid grid-main">
+  <div class="card card-flush" data-reveal>
+    <div class="card-head">
+      <div><h3>Next appointments</h3><p>Your earliest five, by date</p></div>
+      <a class="btn btn-ghost btn-sm" href="{% url 'doctor_appointments' %}">View all <i class="fa-solid fa-arrow-right arrow"></i></a>
+    </div>
+    {% if appointments %}
+    <div class="table-wrap mt-3">
+      <table class="table table-hover">
+        <thead><tr><th>Patient</th><th>Date</th><th>Time</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for a in appointments %}
+          <tr>
+            <td><span class="cell-person"><span class="avatar">{{ a.patient.name|first|upper }}</span>{{ a.patient.name }}</span></td>
+            <td class="cell-mono">{{ a.date1|date:"d M Y" }}</td>
+            <td class="cell-mono">{{ a.time1|time:"h:i A" }}</td>
+            <td><span class="pill pill-{{ a.status|lower }}">{{ a.status }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty">
+      <div class="empty-icon"><i class="fa-regular fa-calendar"></i></div>
+      <h4>No upcoming appointments</h4>
+      <p>Add availability slots so patients can book you.</p>
+      <a class="btn btn-primary" href="{% url 'doctor_availability' %}"><i class="fa-regular fa-clock"></i> Add availability</a>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="card" data-reveal>
+    <div class="card-head"><div><h3>Shortcuts</h3><p>Common tasks</p></div></div>
+    <a class="quick" href="{% url 'doctor_appointments' %}"><span class="stat-icon amber"><i class="fa-regular fa-calendar-check"></i></span><span><strong>Review requests</strong><small>Accept or reject pending visits</small></span><i class="fa-solid fa-arrow-right arrow"></i></a>
+    <a class="quick" href="{% url 'doctor_availability' %}"><span class="stat-icon teal"><i class="fa-regular fa-clock"></i></span><span><strong>My availability</strong><small>Publish open slots</small></span><i class="fa-solid fa-arrow-right arrow"></i></a>
+    <a class="quick" href="{% url 'doctor_profile' %}"><span class="stat-icon ink"><i class="fa-regular fa-id-card"></i></span><span><strong>My profile</strong><small>Name, mobile, specialization</small></span><i class="fa-solid fa-arrow-right arrow"></i></a>
+  </div>
+</div>
 {% endblock %}
-
-

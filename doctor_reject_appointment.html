@@ -1,20 +1,25 @@
 {% extends 'navigationbar.html' %}
+{% load static %}
+{% block title %}Reject appointment{% endblock %}
+{% block page_title %}Reject appointment{% endblock %}
 {% block body %}
-<div class="container page-container" style="max-width:500px;">
-    <h2 class="text-center">Reject Appointment</h2>
-    <br>
-    <p>Are you sure you want to <b>reject</b> this appointment?</p>
 
-    <ul>
-        <li><b>Patient:</b> {{ appointment.patient.name }}</li>
-        <li><b>Date:</b> {{ appointment.date1 }}</li>
-        <li><b>Time:</b> {{ appointment.time1 }}</li>
-    </ul>
-
-    <form method="post">
-        {% csrf_token %}
-        <button type="submit" class="btn btn-danger">Yes, Reject</button>
-        <a href="{% url 'doctor_appointments' %}" class="btn btn-secondary">Cancel</a>
-    </form>
+<div class="card action-card" data-reveal>
+  <span class="action-icon stat-icon brand"><i class="fa-solid fa-xmark"></i></span>
+  <h1>Reject this appointment?</h1>
+  <p>The patient will see it as rejected and can book another slot.</p>
+  <div class="dl">
+    <div><span>Patient</span><strong>{{ appointment.patient.name }}</strong></div>
+    <div><span>Status</span><strong><span class="pill pill-{{ appointment.status|lower }}">{{ appointment.status }}</span></strong></div>
+    <div><span>Date</span><strong>{{ appointment.date1|date:"D, d M Y" }}</strong></div>
+    <div><span>Time</span><strong>{{ appointment.time1|time:"h:i A" }}</strong></div>
+  </div>
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-actions">
+      <a href="{% url 'doctor_appointments' %}" class="btn btn-ghost btn-lg">Cancel</a>
+      <button type="submit" class="btn btn-danger btn-lg"><i class="fa-solid fa-xmark"></i> Yes, reject</button>
+    </div>
+  </form>
 </div>
 {% endblock %}

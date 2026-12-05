@@ -1,27 +1,45 @@
 {% extends 'navigationbar.html' %}
 {% load static %}
+{% block title %}Reschedule appointment{% endblock %}
+{% block page_title %}Reschedule{% endblock %}
 {% block body %}
-<body class="appointment-bg">
 
-<div class="container page-container" style="max-width:480px;">
-    <h2 class="text-center">Reschedule Appointment</h2>
-    <br>
-    {% if error == "yes" %}
-    <div class="alert alert-danger">Could not reschedule. Try again.</div>
-    {% endif %}
-    <form method="post">
-        {% csrf_token %}
-        <label>Date</label>
-        <input type="date" name="date" class="form-control" value="{{ appointment.date1|date:'Y-m-d' }}" required>
-
-        <label>Time</label>
-        <input type="time" name="time" class="form-control" value="{{ appointment.time1|time:'H:i' }}" required>
-
-        <br>
-        <input type="submit" value="Save" class="form-control btn btn-primary">
-    </form>
+<div class="page-head" data-reveal>
+  <div>
+    <span class="eyebrow">Patient portal</span>
+    <h1>Reschedule appointment</h1>
+    <p>Pick a new date and time for your visit with Dr. {{ appointment.doctor.name }}.</p>
+  </div>
+  <div class="page-actions"><a class="btn btn-ghost" href="{% url 'patient_appointments' %}"><i class="fa-solid fa-arrow-left"></i> Back</a></div>
 </div>
 
+<div class="grid grid-main">
+  <form method="post" class="card" data-reveal>
+    {% csrf_token %}
+    {% if error == "yes" %}<div class="alert alert-danger mb-3"><i class="fa-solid fa-circle-xmark"></i> Could not reschedule. Try again.</div>{% endif %}
+    <div class="form-grid">
+      <div class="field">
+        <label for="date">New date</label>
+        <div class="input-wrap"><i class="fa-regular fa-calendar"></i><input id="date" type="date" name="date" class="form-control" value="{{ appointment.date1|date:'Y-m-d' }}" required></div>
+      </div>
+      <div class="field">
+        <label for="time">New time</label>
+        <div class="input-wrap"><i class="fa-regular fa-clock"></i><input id="time" type="time" name="time" class="form-control" value="{{ appointment.time1|time:'H:i' }}" required></div>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary btn-lg"><i class="fa-solid fa-check"></i> Save new time</button>
+      <a class="btn btn-ghost btn-lg" href="{% url 'patient_appointments' %}">Cancel</a>
+    </div>
+  </form>
+
+  <div class="card" data-reveal>
+    <div class="card-head"><div><h3>Current booking</h3></div><span class="pill pill-{{ appointment.status|lower }}">{{ appointment.status }}</span></div>
+    <div class="cell-person mb-3"><span class="avatar">{{ appointment.doctor.name|first|upper }}</span><span>Dr. {{ appointment.doctor.name }}<small>{{ appointment.doctor.specialization }}</small></span></div>
+    <div class="dl">
+      <div><span>Date</span><strong>{{ appointment.date1|date:"D, d M Y" }}</strong></div>
+      <div><span>Time</span><strong>{{ appointment.time1|time:"h:i A" }}</strong></div>
+    </div>
+  </div>
+</div>
 {% endblock %}
-
-

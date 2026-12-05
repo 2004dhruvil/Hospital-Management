@@ -1,26 +1,39 @@
-{% extends 'navigationbar.html'  %}
- {% load static%}
- {%block body %}
-<body class="about-bg">
-<div class='container page-container'>
-<h2 class='text-center' >About us</h2>
-
-<br>
-
-<div class="row">
-    <div class="col-sm-4 text-center card">
-        <img src="{% static 'css/images/about.jpg' %}" width="300" height="200" class="img-responsive" alt="About">
+{% extends 'navigationbar.html' %}
+{% load static %}
+{% block title %}About us{% endblock %}
+{% block page_title %}About us{% endblock %}
+{% block body %}
+<div class="page-wrap">
+  <div class="page-head" data-reveal>
+    <div>
+      <span class="eyebrow">About us</span>
+      <h1>A simple system for running a hospital day.</h1>
+      <p>Built to make booking, scheduling and record-keeping easier for patients, doctors and staff.</p>
     </div>
+  </div>
 
-    <div class="col-sm-8 card">
-        <p class="font-weight-bold">Hello Friends ...</p>
-        <p>
-        This is a simple Hospital Management Project developed by Hospital groups of sal Hospital using HTML, CSS, JavaScript, Bootstrap, Python Django and SQLite.
-        </p>
+  <div class="about-grid">
+    <figure class="about-photo m-0" data-reveal>
+      <div class="ph"><span><i class="fa-regular fa-image"></i>[Hospital photo: add static/css/images/about.jpg]</span></div>
+      <img src="{% static 'css/images/about.jpg' %}" alt="Our hospital" onerror="this.remove()">
+    </figure>
 
+    <div class="card" data-reveal>
+      <p class="font-weight-bold" style="color:var(--ink);font-size:17px">Hello Friends ...</p>
+      <p>
+        This is a simple Hospital Management Project developed by Hospital groups of sal Hospital using HTML, CSS,
+        JavaScript, Bootstrap, Python Django and SQLite.
+      </p>
+      <div class="tech">
+        <span>HTML</span><span>CSS</span><span>JavaScript</span><span>Bootstrap</span><span>Python</span><span>Django</span><span>SQLite</span>
+      </div>
+      <hr class="my-4">
+      <div class="grid grid-3">
+        <div><span class="stat-icon brand mb-2"><i class="fa-regular fa-calendar-plus"></i></span><strong style="color:var(--ink)">Online booking</strong><p class="text-muted mb-0" style="font-size:14px">Patients pick from a doctor's open slots.</p></div>
+        <div><span class="stat-icon teal mb-2"><i class="fa-solid fa-stethoscope"></i></span><strong style="color:var(--ink)">Doctor workspace</strong><p class="text-muted mb-0" style="font-size:14px">Accept, reject and complete visits.</p></div>
+        <div><span class="stat-icon ink mb-2"><i class="fa-solid fa-user-shield"></i></span><strong style="color:var(--ink)">Admin records</strong><p class="text-muted mb-0" style="font-size:14px">Doctors, patients and appointments.</p></div>
+      </div>
     </div>
-
-</div>
-
+  </div>
 </div>
 {% endblock %}

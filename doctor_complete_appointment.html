@@ -1,20 +1,25 @@
 {% extends 'navigationbar.html' %}
+{% load static %}
+{% block title %}Complete appointment{% endblock %}
+{% block page_title %}Complete appointment{% endblock %}
 {% block body %}
-<div class="container page-container" style="max-width:500px;">
-    <h2 class="text-center">Complete Appointment</h2>
-    <br>
-    <p>Are you sure you want to mark this appointment as <b>completed</b>?</p>
 
-    <ul>
-        <li><b>Patient:</b> {{ appointment.patient.name }}</li>
-        <li><b>Date:</b> {{ appointment.date1 }}</li>
-        <li><b>Time:</b> {{ appointment.time1 }}</li>
-    </ul>
-
-    <form method="post">
-        {% csrf_token %}
-        <button type="submit" class="btn btn-primary">Yes, Mark Completed</button>
-        <a href="{% url 'doctor_appointments' %}" class="btn btn-secondary">Cancel</a>
-    </form>
+<div class="card action-card" data-reveal>
+  <span class="action-icon stat-icon green"><i class="fa-solid fa-flag-checkered"></i></span>
+  <h1>Mark as completed?</h1>
+  <p>Confirm that this visit has taken place.</p>
+  <div class="dl">
+    <div><span>Patient</span><strong>{{ appointment.patient.name }}</strong></div>
+    <div><span>Status</span><strong><span class="pill pill-{{ appointment.status|lower }}">{{ appointment.status }}</span></strong></div>
+    <div><span>Date</span><strong>{{ appointment.date1|date:"D, d M Y" }}</strong></div>
+    <div><span>Time</span><strong>{{ appointment.time1|time:"h:i A" }}</strong></div>
+  </div>
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-actions">
+      <a href="{% url 'doctor_appointments' %}" class="btn btn-ghost btn-lg">Cancel</a>
+      <button type="submit" class="btn btn-success btn-lg"><i class="fa-solid fa-check"></i> Yes, mark completed</button>
+    </div>
+  </form>
 </div>
 {% endblock %}

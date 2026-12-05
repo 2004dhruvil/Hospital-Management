@@ -1,42 +1,53 @@
 {% extends 'navigationbar.html' %}
 {% load static %}
+{% block title %}My appointments{% endblock %}
+{% block page_title %}My appointments{% endblock %}
 {% block body %}
-<body class="patient-bg">
 
-<div class='container page-container'>
-    <h2 class='text-center'>Your Appointments</h2>
-    <br>
-    <table class="table table-hover" id="example">
-        <thead>
-            <tr>
-                <th>Doctor</th>
-                <th>Date</th>
-                <th>Time</th>
-                <th>Status</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for a in appointments %}
-            <tr>
-                <td>{{ a.doctor.name }}</td>
-                <td>{{ a.date1 }}</td>
-                <td>{{ a.time1 }}</td>
-                <td>{{ a.status }}</td>
-                <td>
-                    {% if a.status != 'Cancelled' and a.status != 'Completed' %}
-                    <a class="btn btn-sm btn-warning" href="{% url 'patient_reschedule_appointment' a.id %}">Reschedule</a>
-                    <a class="btn btn-sm btn-danger" href="{% url 'patient_cancel_appointment' a.id %}">Cancel</a>
-                    {% endif %}
-                </td>
-            </tr>
-            {% empty %}
-            <tr><td colspan="5">No appointments found.</td></tr>
-            {% endfor %}
-        </tbody>
-    </table>
+<div class="page-head" data-reveal>
+  <div>
+    <span class="eyebrow">Patient portal</span>
+    <h1>Your appointments</h1>
+    <p>Reschedule or cancel any visit that hasn't happened yet.</p>
+  </div>
+  <div class="page-actions"><a class="btn btn-primary" href="{% url 'patient_book_appointment' %}"><i class="fa-regular fa-calendar-plus"></i> Book new</a></div>
 </div>
 
+<div class="card card-flush" data-reveal>
+  {% if appointments %}
+  <div class="table-wrap">
+    <table class="table table-hover" id="example">
+      <thead><tr><th>Doctor</th><th>Date</th><th>Time</th><th>Status</th><th class="no-sort">Actions</th></tr></thead>
+      <tbody>
+        {% for a in appointments %}
+        <tr>
+          <td><span class="cell-person"><span class="avatar">{{ a.doctor.name|first|upper }}</span><span>Dr. {{ a.doctor.name }}<small>{{ a.doctor.specialization }}</small></span></span></td>
+          <td class="cell-mono" data-order="{{ a.date1|date:'Y-m-d' }}">{{ a.date1|date:"d M Y" }}</td>
+          <td class="cell-mono">{{ a.time1|time:"h:i A" }}</td>
+          <td><span class="pill pill-{{ a.status|lower }}">{{ a.status }}</span></td>
+          <td>
+            {% if a.status != 'Cancelled' and a.status != 'Completed' %}
+            <div class="row-actions">
+              <a class="btn btn-sm btn-soft-warn" href="{% url 'patient_reschedule_appointment' a.id %}"><i class="fa-solid fa-rotate"></i> Reschedule</a>
+              <a class="btn btn-sm btn-soft-danger" href="{% url 'patient_cancel_appointment' a.id %}"
+                 data-confirm="Cancel your appointment with Dr. {{ a.doctor.name }} on {{ a.date1|date:'d M Y' }}?" data-confirm-title="Cancel appointment?" data-confirm-ok="Yes, cancel it"><i class="fa-solid fa-xmark"></i> Cancel</a>
+            </div>
+            {% else %}
+            <span class="cell-muted" style="font-size:13px">—</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty">
+    <div class="empty-icon"><i class="fa-regular fa-calendar"></i></div>
+    <h4>No appointments found</h4>
+    <p>You haven't booked any visits yet.</p>
+    <a class="btn btn-primary" href="{% url 'patient_book_appointment' %}"><i class="fa-regular fa-calendar-plus"></i> Book an appointment</a>
+  </div>
+  {% endif %}
+</div>
 {% endblock %}
-
-

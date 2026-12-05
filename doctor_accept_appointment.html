@@ -1,73 +1,69 @@
 {% extends 'navigationbar.html' %}
+{% load static %}
+{% block title %}Accept appointment{% endblock %}
+{% block page_title %}Accept appointment{% endblock %}
 {% block body %}
-<div class="container page-container" style="max-width:600px;">
-    <h2 class="text-center">Accept Appointment</h2>
-    <br>
-    
-    <div class="card">
-        <div class="card-header">
-            <h5>Appointment Details</h5>
-        </div>
-        <div class="card-body">
-            <ul class="list-unstyled">
-                <li><strong>Patient:</strong> {{ appointment.patient.name }}</li>
-                <li><strong>Date:</strong> {{ appointment.date1 }}</li>
-                <li><strong>Time:</strong> {{ appointment.time1 }}</li>
-                <li><strong>Patient Contact:</strong> {{ appointment.patient.mobile }}</li>
-            </ul>
-        </div>
+
+<div class="page-head" data-reveal>
+  <div>
+    <span class="eyebrow">Appointment request</span>
+    <h1>Accept appointment</h1>
+    <p>Confirm the visit and, if needed, leave notes the patient will see on their dashboard.</p>
+  </div>
+  <div class="page-actions"><a class="btn btn-ghost" href="{% url 'doctor_appointments' %}"><i class="fa-solid fa-arrow-left"></i> Back</a></div>
+</div>
+
+<div class="grid grid-main">
+  <form method="post" class="card" data-reveal>
+    {% csrf_token %}
+    <div class="field">
+      <label for="doctor_notes">Notes for patient <span class="text-muted" style="font-weight:500">(optional)</span></label>
+      <div class="input-wrap textarea"><i class="fa-regular fa-note-sticky"></i>
+        <textarea class="form-control" id="doctor_notes" name="doctor_notes" rows="3" placeholder="Any specific notes or instructions for the patient…"></textarea>
+      </div>
+    </div>
+    <div class="field">
+      <label for="preparation_instructions">Preparation instructions <span class="text-muted" style="font-weight:500">(optional)</span></label>
+      <div class="input-wrap textarea"><i class="fa-solid fa-list-check"></i>
+        <textarea class="form-control" id="preparation_instructions" name="preparation_instructions" rows="3" placeholder="Fasting, medications, reports to bring…"></textarea>
+      </div>
+      <div class="slot-list mt-1" id="prepChips">
+        <button type="button" class="btn btn-soft btn-sm" data-add="Fast for 8 hours before the visit.">+ Fasting</button>
+        <button type="button" class="btn btn-soft btn-sm" data-add="Bring your previous reports.">+ Bring reports</button>
+        <button type="button" class="btn btn-soft btn-sm" data-add="Carry a list of current medicines.">+ Medicines list</button>
+        <button type="button" class="btn btn-soft btn-sm" data-add="Arrive 15 minutes early.">+ Arrive early</button>
+      </div>
     </div>
 
-    <form method="post" class="mt-4">
-        {% csrf_token %}
-        
-        <div class="form-group">
-            <label for="doctor_notes"><strong>Notes for Patient (Optional)</strong></label>
-            <textarea class="form-control" id="doctor_notes" name="doctor_notes" rows="3" 
-                      placeholder="Any specific notes or instructions for the patient..."></textarea>
-        </div>
-        
-        <div class="form-group">
-            <label for="preparation_instructions"><strong>Preparation Instructions (Optional)</strong></label>
-            <textarea class="form-control" id="preparation_instructions" name="preparation_instructions" rows="3" 
-                      placeholder="Any preparation instructions (fasting, medications, etc.)..."></textarea>
-        </div>
-        
-        <div class="form-group text-center">
-            <button type="submit" class="btn btn-success btn-lg">
-                <i class="fas fa-check"></i> Accept Appointment
-            </button>
-            <a href="{% url 'doctor_appointments' %}" class="btn btn-secondary btn-lg ml-2">
-                <i class="fas fa-times"></i> Cancel
-            </a>
-        </div>
-    </form>
-    
-    <div class="alert alert-info mt-3">
-        <i class="fas fa-info-circle"></i>
-        <strong>Note:</strong> The patient will be notified via email about the appointment confirmation.
+    <div class="alert alert-info mt-2"><i class="fa-solid fa-circle-info"></i><span><strong>Note:</strong> the patient will be notified by email about the confirmation.</span></div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-success btn-lg"><i class="fa-solid fa-check"></i> Accept appointment</button>
+      <a href="{% url 'doctor_appointments' %}" class="btn btn-ghost btn-lg">Cancel</a>
     </div>
+  </form>
+
+  <div class="card" data-reveal>
+    <div class="card-head"><div><h3>Appointment details</h3></div><span class="pill pill-{{ appointment.status|lower }}">{{ appointment.status }}</span></div>
+    <div class="cell-person mb-3"><span class="avatar">{{ appointment.patient.name|first|upper }}</span><span>{{ appointment.patient.name }}<small>{{ appointment.patient.gender }}</small></span></div>
+    <div class="dl">
+      <div><span>Date</span><strong>{{ appointment.date1|date:"D, d M Y" }}</strong></div>
+      <div><span>Time</span><strong>{{ appointment.time1|time:"h:i A" }}</strong></div>
+      <div><span>Patient contact</span><strong>{{ appointment.patient.mobile|default:"—" }}</strong></div>
+      <div><span>Address</span><strong>{{ appointment.patient.address|default:"—" }}</strong></div>
+    </div>
+  </div>
 </div>
 {% endblock %}
 
-
-{% comment %} {% extends 'navigationbar.html' %}
-{% block body %}
-<div class="container page-container" style="max-width:500px;">
-    <h2 class="text-center">Accept Appointment</h2>
-    <br>
-    <p>Are you sure you want to <b>accept</b> this appointment?</p>
-
-    <ul>
-        <li><b>Patient:</b> {{ appointment.patient.name }}</li>
-        <li><b>Date:</b> {{ appointment.date1 }}</li>
-        <li><b>Time:</b> {{ appointment.time1 }}</li>
-    </ul>
-
-    <form method="post">
-        {% csrf_token %}
-        <button type="submit" class="btn btn-success">Yes, Accept</button>
-        <a href="{% url 'doctor_appointments' %}" class="btn btn-secondary">Cancel</a>
-    </form>
-</div>
-{% endblock %} {% endcomment %}
+{% block scripts %}
+<script>
+  document.querySelectorAll('#prepChips [data-add]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var t = document.getElementById('preparation_instructions');
+      t.value = (t.value ? t.value.replace(/\s*$/, '') + '\n' : '') + b.dataset.add;
+      b.disabled = true; b.style.opacity = .5;
+    });
+  });
+</script>
+{% endblock %}

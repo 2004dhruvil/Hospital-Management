@@ -1,49 +1,77 @@
 {% extends 'navigationbar.html' %}
 {% load static %}
+{% block title %}My availability{% endblock %}
+{% block page_title %}My availability{% endblock %}
 {% block body %}
-<body class="doctor-bg">
 
-<div class='container page-container'>
-    <h2 class='text-center'>My Availability</h2>
-    <br>
-    {% if success %}
-    <div class="alert alert-success">Slot added.</div>
-    {% endif %}
-    <div class="card" style="max-width:520px; margin:0 auto;">
-        <form method="post">
-            {% csrf_token %}
-            <label>Date</label>
-            <input type="date" name="date" class="form-control" required>
-            <label>Time</label>
-            <input type="time" name="time" class="form-control" required>
-            <br>
-            <input type="submit" value="Add Slot" class="form-control btn btn-primary">
-        </form>
-    </div>
-
-    <div class="card mt-4">
-        <h4>Your Slots</h4>
-        <table class="table table-hover" id="example">
-            <thead>
-                <tr>
-                    <th>Date</th>
-                    <th>Time</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for s in slots %}
-                <tr>
-                    <td>{{ s.date }}</td>
-                    <td>{{ s.time }}</td>
-                </tr>
-                {% empty %}
-                <tr><td colspan="2">No slots yet.</td></tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
+<div class="page-head" data-reveal>
+  <div>
+    <span class="eyebrow">Doctor workspace</span>
+    <h1>My availability</h1>
+    <p>Each slot you add can be booked by one patient.</p>
+  </div>
 </div>
 
+<div class="grid grid-main">
+  <div class="card card-flush" data-reveal>
+    <div class="card-head"><div><h3>Your slots</h3><p>{{ slots|length }} slot{{ slots|length|pluralize }} in total</p></div></div>
+    {% if slots %}
+    <div class="table-wrap">
+      <table class="table table-hover" id="example">
+        <thead><tr><th>Date</th><th>Day</th><th>Time</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for s in slots %}
+          <tr>
+            <td class="cell-mono" data-order="{{ s.date|date:'Y-m-d' }}">{{ s.date|date:"d M Y" }}</td>
+            <td class="cell-muted">{{ s.date|date:"l" }}</td>
+            <td class="cell-mono">{{ s.time|time:"h:i A" }}</td>
+            <td><span class="pill pill-{{ s.status }}">{{ s.get_status_display }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty">
+      <div class="empty-icon"><i class="fa-regular fa-clock"></i></div>
+      <h4>No slots yet</h4>
+      <p>Add your first slot on the right so patients can book you.</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <form method="post" class="card summary" data-reveal>
+    {% csrf_token %}
+    <div class="card-head"><div><h3>Add a slot</h3><p>Pick a date and time</p></div></div>
+    <div class="field">
+      <label for="date">Date</label>
+      <div class="input-wrap"><i class="fa-regular fa-calendar"></i><input id="date" type="date" name="date" class="form-control" required></div>
+    </div>
+    <div class="field">
+      <label for="time">Time</label>
+      <div class="input-wrap"><i class="fa-regular fa-clock"></i><input id="time" type="time" name="time" class="form-control" required></div>
+    </div>
+    <span class="field-label d-block mb-2">Quick times</span>
+    <div class="slot-list mb-3" id="quickTimes">
+      <button type="button" class="btn btn-soft btn-sm" data-t="09:00">9:00 AM</button>
+      <button type="button" class="btn btn-soft btn-sm" data-t="10:30">10:30 AM</button>
+      <button type="button" class="btn btn-soft btn-sm" data-t="12:00">12:00 PM</button>
+      <button type="button" class="btn btn-soft btn-sm" data-t="15:00">3:00 PM</button>
+      <button type="button" class="btn btn-soft btn-sm" data-t="17:30">5:30 PM</button>
+    </div>
+    <button type="submit" class="btn btn-primary btn-lg btn-block"><i class="fa-solid fa-plus"></i> Add slot</button>
+  </form>
+</div>
 {% endblock %}
 
-
+{% block scripts %}
+<script>
+  (function(){
+    var d = document.getElementById('date'); if (d) d.min = new Date().toISOString().slice(0,10);
+    document.querySelectorAll('#quickTimes [data-t]').forEach(function(b){
+      b.addEventListener('click', function(){ document.getElementById('time').value = b.dataset.t; document.getElementById('time').focus(); });
+    });
+  })();
+  {% if success %}hmsToast('Slot added');{% endif %}
+</script>
+{% endblock %}

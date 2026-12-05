@@ -1,69 +1,72 @@
 {% extends 'navigationbar.html' %}
 {% load static %}
+{% block title %}Add appointment{% endblock %}
+{% block page_title %}Add appointment{% endblock %}
 {% block body %}
-<body class="add-appointment-bg">
 
-
-<div class="container page-container" style="max-width:400px;">
-    <h2 class="text-center">Add Appointment</h2>
-    <br>
-    <form method="post">
-        {% csrf_token %}
-        <label>Doctor Name</label>
-       <select name="doctor" class="form-control">
-          
-        {%for i in doctor %}
-             <option value="{{i.name}}">{{i.name}} [{{i.id}}]</option>
-         
-         
-             {%endfor %}
-      
-      
-        </select>
-
-        
-        <br>
-
-        
-        <label>Patient </label>
-        <select name="patient" class="form-control">
-          
-        {%for i in patient %}
-             <option value="{{i.name}}">{{i.name}} [{{i.id}}]</option>
-         
-         
-             {%endfor %}
-      
-      
-        </select>
-         
-        <br>
-        <label>Date</label>
-        <input type="date" class="form-control" name="date" required>
-        
-        <label>Time</label>
-        <input type="time" class="form-control" name="time" required></textarea>
-        
-        
-        <br>
-        
-        <input type="submit" value="submit" class="form-control btn btn-primary">
-    </form>
+<div class="page-head" data-reveal>
+  <div>
+    <span class="eyebrow">Appointments</span>
+    <h1>Add an appointment</h1>
+    <p>Book a visit on behalf of a patient.</p>
+  </div>
+  <div class="page-actions"><a class="btn btn-ghost" href="{% url 'view_appointment' %}"><i class="fa-solid fa-list"></i> All appointments</a></div>
 </div>
 
+<form method="post" class="card form-card" data-reveal>
+  {% csrf_token %}
+  {% if error == "yes" %}<div class="alert alert-danger mb-3"><i class="fa-solid fa-circle-xmark"></i> Something went wrong. Try again.</div>{% endif %}
+
+  <div class="form-grid">
+    <div class="field span-2">
+      <label for="doctor">Doctor</label>
+      <div class="input-wrap"><i class="fa-solid fa-user-doctor"></i>
+        <select id="doctor" name="doctor" class="form-control" required>
+          {% for i in doctor %}
+          <option value="{{ i.name }}">{{ i.name }} · {{ i.specialization }} [#{{ i.id }}]</option>
+          {% empty %}
+          <option value="" disabled selected>No doctors yet. Add one first.</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="field span-2">
+      <label for="patient">Patient</label>
+      <div class="input-wrap"><i class="fa-regular fa-user"></i>
+        <select id="patient" name="patient" class="form-control" required>
+          {% for i in patient %}
+          <option value="{{ i.name }}">{{ i.name }} [#{{ i.id }}]</option>
+          {% empty %}
+          <option value="" disabled selected>No patients yet. Add one first.</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label for="date">Date</label>
+      <div class="input-wrap"><i class="fa-regular fa-calendar"></i><input id="date" type="date" class="form-control" name="date" required></div>
+    </div>
+    <div class="field">
+      <label for="time">Time</label>
+      <div class="input-wrap"><i class="fa-regular fa-clock"></i><input id="time" type="time" class="form-control" name="time" required></div>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary btn-lg"><i class="fa-solid fa-check"></i> Save appointment</button>
+    <a class="btn btn-ghost btn-lg" href="{% url 'view_appointment' %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
 {% if error == "no" %}
 <script>
-    alert('Record Saved Successfully');
-    window.location = "{% url 'view_appointment' %}";
+  hmsToast('Appointment saved successfully');
+  setTimeout(function(){ window.location = "{% url 'view_appointment' %}"; }, 1300);
 </script>
 {% endif %}
-
 {% if error == "yes" %}
-<script>
-    alert('Something Went Wrong, Try Again');
-</script>
+<script>hmsToast('Something went wrong, try again', 'error');</script>
 {% endif %}
-
-{% endblock%}
-
-
+{% endblock %}

@@ -1,111 +1,95 @@
 {% extends 'navigationbar.html' %}
 {% load static %}
+{% block title %}Patient dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
 {% block body %}
-<body class="patient-bg">
 
-<div class='container page-container'>
-    <h2 class='text-center'>Patient Dashboard</h2>
-    <br>
-    <div class="row">
-        <div class="col-md-4 card stat-card text-center">
-            <div class="stat-value">{{ upcoming }}</div>
-            <div class="stat-label">Upcoming Appointments</div>
-        </div>
-        <div class="col-md-4 card stat-card text-center">
-            <div class="stat-value">{{ doctors_count }}</div>
-            <div class="stat-label">Doctors</div>
-        </div>
-        <div class="col-md-4 card stat-card text-center">
-            <a class="btn" href="{% url 'patient_appointments' %}">View All Appointments</a>
-        </div>
-    </div>
+<section class="welcome" data-reveal>
+  <div>
+    <span class="eyebrow">Patient portal</span>
+    <h1>Hello, {{ patient.name }}</h1>
+    <p>Book a visit with one of our doctors or check on the ones you've already booked.</p>
+  </div>
+  <a class="btn btn-light btn-lg" href="{% url 'patient_book_appointment' %}"><i class="fa-regular fa-calendar-plus"></i> Book appointment</a>
+</section>
 
-    <div class="card mt-4">
-        <h4>Your next appointments</h4>
-        {% if appointments %}
-        <table class="table table-hover" id="example">
-            <thead>
-                <tr>
-                    <th>Doctor</th>
-                    <th>Date</th>
-                    <th>Time</th>
-                    <th>Status</th>
-                    <th>Details</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for a in appointments %}
-                <tr>
-                    <td>{{ a.doctor.name }}</td>
-                    <td>{{ a.date1 }}</td>
-                    <td>{{ a.time1 }}</td>
-                    <td>
-                        {% if a.status == "Pending" %}
-                            <span class="badge bg-warning text-dark">Pending</span>
-                        {% elif a.status == "Scheduled" %}
-                            <span class="badge bg-success">Confirmed</span>
-                        {% elif a.status == "Rejected" %}
-                            <span class="badge bg-danger">Rejected</span>
-                        {% elif a.status == "Completed" %}
-                            <span class="badge bg-info">Completed</span>
-                        {% else %}
-                            <span class="badge bg-secondary">{{ a.status }}</span>
-                        {% endif %}
-                    </td>
-                    <td>
-                        {% if a.status == "Scheduled" and a.doctor_notes %}
-                            <button class="btn btn-sm btn-outline-info" data-toggle="modal" data-target="#notesModal{{ a.id }}">
-                                <i class="fas fa-sticky-note"></i> View Notes
-                            </button>
-                        {% else %}
-                            <span class="text-muted">-</span>
-                        {% endif %}
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-        
-        <!-- Notes Modals -->
-        {% for a in appointments %}
-            {% if a.status == "Scheduled" and a.doctor_notes %}
-            <div class="modal fade" id="notesModal{{ a.id }}" tabindex="-1">
-                <div class="modal-dialog">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h5 class="modal-title">Appointment Notes - Dr. {{ a.doctor.name }}</h5>
-                            <button type="button" class="close" data-dismiss="modal">
-                                <span>&times;</span>
-                            </button>
-                        </div>
-                        <div class="modal-body">
-                            {% if a.doctor_notes %}
-                            <h6>Doctor's Notes:</h6>
-                            <p>{{ a.doctor_notes }}</p>
-                            {% endif %}
-                            
-                            {% if a.preparation_instructions %}
-                            <h6>Preparation Instructions:</h6>
-                            <p>{{ a.preparation_instructions }}</p>
-                            {% endif %}
-                        </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            {% endif %}
-        {% endfor %}
-        {% else %}
-        <div class="text-center p-4">
-            <p class="text-muted">No upcoming appointments.</p>
-            <a href="{% url 'patient_book_appointment' %}" class="btn">Book an Appointment</a>
-        </div>
-        {% endif %}
-    </div>
+<div class="grid grid-3 mb-4">
+  <a class="card card-hover stat" href="{% url 'patient_appointments' %}" data-reveal>
+    <div class="stat-top"><span class="stat-icon amber"><i class="fa-regular fa-calendar-check"></i></span><i class="fa-solid fa-arrow-right stat-go"></i></div>
+    <div class="stat-value" data-count="{{ upcoming }}">{{ upcoming }}</div>
+    <div class="stat-label">Total appointments</div>
+  </a>
+  <div class="card card-hover stat" data-reveal>
+    <div class="stat-top"><span class="stat-icon teal"><i class="fa-solid fa-user-doctor"></i></span></div>
+    <div class="stat-value" data-count="{{ doctors_count }}">{{ doctors_count }}</div>
+    <div class="stat-label">Doctors visited</div>
+  </div>
+  <a class="card card-hover stat" href="{% url 'patient_profile' %}" data-reveal>
+    <div class="stat-top"><span class="stat-icon brand"><i class="fa-regular fa-id-card"></i></span><i class="fa-solid fa-arrow-right stat-go"></i></div>
+    <div class="stat-value" style="font-size:26px;line-height:1.2">My profile</div>
+    <div class="stat-label">{{ patient.mobile|default:"Add your mobile number" }}</div>
+  </a>
 </div>
 
+<div class="card card-flush" data-reveal>
+  <div class="card-head">
+    <div><h3>Your next appointments</h3><p>Your earliest five, by date</p></div>
+    <a class="btn btn-ghost btn-sm" href="{% url 'patient_appointments' %}">View all <i class="fa-solid fa-arrow-right arrow"></i></a>
+  </div>
+  {% if appointments %}
+  <div class="table-wrap mt-3">
+    <table class="table table-hover">
+      <thead><tr><th>Doctor</th><th>Date</th><th>Time</th><th>Status</th><th>Details</th></tr></thead>
+      <tbody>
+        {% for a in appointments %}
+        <tr>
+          <td><span class="cell-person"><span class="avatar">{{ a.doctor.name|first|upper }}</span><span>Dr. {{ a.doctor.name }}<small>{{ a.doctor.specialization }}</small></span></span></td>
+          <td class="cell-mono">{{ a.date1|date:"d M Y" }}</td>
+          <td class="cell-mono">{{ a.time1|time:"h:i A" }}</td>
+          <td>
+            {% if a.status == "Scheduled" %}<span class="pill pill-scheduled">Confirmed</span>
+            {% else %}<span class="pill pill-{{ a.status|lower }}">{{ a.status }}</span>{% endif %}
+          </td>
+          <td>
+            {% if a.status == "Scheduled" and a.doctor_notes %}
+              <button class="btn btn-sm btn-soft-teal" data-toggle="modal" data-target="#notesModal{{ a.id }}"><i class="fa-regular fa-note-sticky"></i> View notes</button>
+            {% else %}
+              <span class="cell-muted">—</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% for a in appointments %}
+    {% if a.status == "Scheduled" and a.doctor_notes %}
+    <div class="modal fade" id="notesModal{{ a.id }}" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Notes from Dr. {{ a.doctor.name }}</h5>
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span>&times;</span></button>
+          </div>
+          <div class="modal-body">
+            <p class="text-muted" style="font-size:14px"><i class="fa-regular fa-calendar"></i> {{ a.date1|date:"D, d M Y" }} at {{ a.time1|time:"h:i A" }}</p>
+            {% if a.doctor_notes %}<h6>Doctor's notes</h6><div class="note">{{ a.doctor_notes|linebreaksbr }}</div>{% endif %}
+            {% if a.preparation_instructions %}<h6>Preparation instructions</h6><div class="note">{{ a.preparation_instructions|linebreaksbr }}</div>{% endif %}
+          </div>
+          <div class="modal-footer"><button type="button" class="btn btn-ghost" data-dismiss="modal">Close</button></div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  {% endfor %}
+  {% else %}
+  <div class="empty">
+    <div class="empty-icon"><i class="fa-regular fa-calendar"></i></div>
+    <h4>No upcoming appointments</h4>
+    <p>Book a visit with one of our doctors in a few clicks.</p>
+    <a href="{% url 'patient_book_appointment' %}" class="btn btn-primary"><i class="fa-regular fa-calendar-plus"></i> Book an appointment</a>
+  </div>
+  {% endif %}
+</div>
 {% endblock %}
-
-

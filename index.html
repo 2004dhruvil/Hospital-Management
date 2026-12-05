@@ -1,38 +1,48 @@
 {% extends 'navigationbar.html' %}
- {% load static%}
- {%block body %}
-<body class="dashboard-bg">
-<div class='container page-container'>
-<h2 class='text-center' >Admin Dashboard</h2>
+{% load static %}
+{% block title %}Admin dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block body %}
 
-<br>
+<section class="welcome" data-reveal>
+  <div>
+    <span class="eyebrow">Admin dashboard</span>
+    <h1>Good to see you, {{ request.user.first_name|default:request.user.username }}.</h1>
+    <p>Here's everything registered in the hospital right now.</p>
+  </div>
+  <a class="btn btn-light btn-lg" href="{% url 'add_appointment' %}"><i class="fa-regular fa-calendar-plus"></i> New appointment</a>
+</section>
 
-<div class="row">
-   
-    <div class="col-sm-4 text-center mydivstyle card stat-card card-theme-doctor">
-        <div class="stat-value">{{d}}</div>
-        <a href="{% url 'view_doctor'%}"><div class="stat-label">Doctor</div></a>
-        <hr class="rounded">
+<div class="grid grid-3 mb-4">
+  <a class="card card-hover stat" href="{% url 'view_doctor' %}" data-reveal>
+    <div class="stat-top"><span class="stat-icon teal"><i class="fa-solid fa-user-doctor"></i></span><i class="fa-solid fa-arrow-right stat-go"></i></div>
+    <div class="stat-value" data-count="{{ d }}">{{ d }}</div>
+    <div class="stat-label">Doctors</div>
+  </a>
+  <a class="card card-hover stat" href="{% url 'view_patient' %}" data-reveal>
+    <div class="stat-top"><span class="stat-icon brand"><i class="fa-solid fa-hospital-user"></i></span><i class="fa-solid fa-arrow-right stat-go"></i></div>
+    <div class="stat-value" data-count="{{ p }}">{{ p }}</div>
+    <div class="stat-label">Patients</div>
+  </a>
+  <a class="card card-hover stat" href="{% url 'view_appointment' %}" data-reveal>
+    <div class="stat-top"><span class="stat-icon amber"><i class="fa-regular fa-calendar-check"></i></span><i class="fa-solid fa-arrow-right stat-go"></i></div>
+    <div class="stat-value" data-count="{{ a }}">{{ a }}</div>
+    <div class="stat-label">Appointments</div>
+  </a>
 </div>
 
-
- <div class="col-sm-4 text-center mydivstyle card stat-card card-theme-patient">
-        <div class="stat-value">{{p}}</div>
-        <a href="{% url 'view_patient'%}"><div class="stat-label">Patient</div></a>
-        <hr class="rounded">
-
-</div>
-
-
- <div class="col-sm-4 text-center mydivstyle card stat-card card-theme-appointment">
-        <div class="stat-value">{{a}}</div>
-        <a href="{% url 'view_appointment'%}"><div class="stat-label">Appointment</div></a>
-        <hr class="rounded">
-</div>
-
-
-</div>
-
-
+<div class="grid grid-2">
+  <div class="card" data-reveal>
+    <div class="card-head"><div><h3>Quick actions</h3><p>Add new records</p></div></div>
+    <a class="quick" href="{% url 'add_doctor' %}"><span class="stat-icon teal"><i class="fa-solid fa-user-doctor"></i></span><span><strong>Add doctor</strong><small>Create a doctor profile and login</small></span><i class="fa-solid fa-arrow-right arrow"></i></a>
+    <a class="quick" href="{% url 'add_patient' %}"><span class="stat-icon brand"><i class="fa-solid fa-user-plus"></i></span><span><strong>Add patient</strong><small>Register a walk-in patient</small></span><i class="fa-solid fa-arrow-right arrow"></i></a>
+    <a class="quick" href="{% url 'add_appointment' %}"><span class="stat-icon amber"><i class="fa-regular fa-calendar-plus"></i></span><span><strong>Add appointment</strong><small>Book a visit for a patient</small></span><i class="fa-solid fa-arrow-right arrow"></i></a>
+  </div>
+  <div class="card" data-reveal>
+    <div class="card-head"><div><h3>Records</h3><p>Browse, search and export</p></div></div>
+    <a class="quick" href="{% url 'view_doctor' %}"><span class="stat-icon ink"><i class="fa-solid fa-list"></i></span><span><strong>All doctors</strong><small>Contact and specialization</small></span><i class="fa-solid fa-arrow-right arrow"></i></a>
+    <a class="quick" href="{% url 'view_patient' %}"><span class="stat-icon ink"><i class="fa-solid fa-list"></i></span><span><strong>All patients</strong><small>Gender, contact and address</small></span><i class="fa-solid fa-arrow-right arrow"></i></a>
+    <a class="quick" href="{% url 'view_appointment' %}"><span class="stat-icon ink"><i class="fa-solid fa-list"></i></span><span><strong>All appointments</strong><small>Every booking in the system</small></span><i class="fa-solid fa-arrow-right arrow"></i></a>
+  </div>
 </div>
 {% endblock %}

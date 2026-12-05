@@ -1,39 +1,50 @@
 {% extends 'navigationbar.html' %}
 {% load static %}
+{% block title %}Appointments{% endblock %}
+{% block page_title %}Appointments{% endblock %}
 {% block body %}
-<body class="appointment-bg">
 
-
-<div class='container page-container'>
-<h2 class='text-center' >View Patient</h2>
-<br>
-<table class="table table-hover" id="example">
-    <thead>
-        <tr>
-            <th>DoctorName</th>
-             <th>PatientName</th>
-             <th>Date</th>
-              <th>Time</th>
-            
-                <th>Delete</th>
-
-        </tr>
-
-    </thead>
-    <tbody>
-        {% for i in appoint%}
-
-        <tr>
-            <td>{{i.doctor}}</td>
-             <td>{{i.patient}}</td>
-              <td>{{i.date1}}</td>
-              <td>{{i.time1}}</td>
-             
-                <td><a href=" {% url 'delete_appointment' i.id %}" onclick="return confirm('Are You Sure?')"  class="btn btn-danger">Delete</a></td>
-        </tr>
-         {% endfor %}
-    </tbody>
-</table>
+<div class="page-head" data-reveal>
+  <div>
+    <span class="eyebrow">Records</span>
+    <h1>Appointments</h1>
+    <p>{{ appoint|length }} appointment{{ appoint|length|pluralize }} in the system.</p>
+  </div>
+  <div class="page-actions"><a class="btn btn-primary" href="{% url 'add_appointment' %}"><i class="fa-regular fa-calendar-plus"></i> Add appointment</a></div>
 </div>
 
+<div class="card card-flush" data-reveal>
+  {% if appoint %}
+  <div class="table-wrap">
+    <table class="table table-hover" id="example">
+      <thead>
+        <tr><th>Doctor</th><th>Patient</th><th>Date</th><th>Time</th><th>Status</th><th class="no-sort">Action</th></tr>
+      </thead>
+      <tbody>
+        {% for i in appoint %}
+        <tr>
+          <td><span class="cell-person"><span class="avatar">{{ i.doctor.name|first|upper }}</span>{{ i.doctor }}</span></td>
+          <td>{{ i.patient }}</td>
+          <td class="cell-mono" data-order="{{ i.date1|date:'Y-m-d' }}">{{ i.date1|date:"d M Y" }}</td>
+          <td class="cell-mono">{{ i.time1|time:"h:i A" }}</td>
+          <td><span class="pill pill-{{ i.status|lower|default:'default' }}">{{ i.status }}</span></td>
+          <td>
+            <a href="{% url 'delete_appointment' i.id %}" class="btn btn-sm btn-soft-danger"
+               data-confirm="Delete the appointment of {{ i.patient }} with {{ i.doctor }}?" data-confirm-title="Delete appointment?" data-confirm-ok="Delete">
+              <i class="fa-regular fa-trash-can"></i> Delete</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty">
+    <div class="empty-icon"><i class="fa-regular fa-calendar"></i></div>
+    <h4>No appointments yet</h4>
+    <p>Appointments booked by patients or added by you will show here.</p>
+    <a class="btn btn-primary" href="{% url 'add_appointment' %}"><i class="fa-regular fa-calendar-plus"></i> Add appointment</a>
+  </div>
+  {% endif %}
+</div>
 {% endblock %}

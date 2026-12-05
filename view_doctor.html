@@ -1,37 +1,49 @@
 {% extends 'navigationbar.html' %}
 {% load static %}
+{% block title %}Doctors{% endblock %}
+{% block page_title %}Doctors{% endblock %}
 {% block body %}
-<body class="doctor-bg">
 
-
-<div class='container page-container'>
-<h2 class='text-center' >View Doctor</h2>
-<br>
-<table class="table table-hover" id="example">
-    <thead>
-        <tr>
-            <th>Doctor ID</th>
-             <th>Doctor Name</th>
-              <th>Contact</th>
-               <th>Specialization</th>
-                <th>Delete</th>
-
-        </tr>
-
-    </thead>
-    <tbody>
-        {% for i in doc%}
-
-        <tr>
-            <td>{{i.id}}</td>
-             <td>{{i.name}}</td>
-              <td>{{i.mobile}}</td>
-               <td>{{i.specialization}}</td>
-                <td><a href=" {% url 'delete_doctor' i.id %}" onclick="return confirm('Are You Sure?')"  class="btn btn-danger">Delete</a></td>
-        </tr>
-         {% endfor %}
-    </tbody>
-</table>
+<div class="page-head" data-reveal>
+  <div>
+    <span class="eyebrow">Records</span>
+    <h1>Doctors</h1>
+    <p>{{ doc|length }} doctor{{ doc|length|pluralize }} registered.</p>
+  </div>
+  <div class="page-actions"><a class="btn btn-primary" href="{% url 'add_doctor' %}"><i class="fa-solid fa-plus"></i> Add doctor</a></div>
 </div>
 
+<div class="card card-flush" data-reveal>
+  {% if doc %}
+  <div class="table-wrap">
+    <table class="table table-hover" id="example">
+      <thead>
+        <tr><th>ID</th><th>Doctor</th><th>Contact</th><th>Specialization</th><th class="no-sort">Action</th></tr>
+      </thead>
+      <tbody>
+        {% for i in doc %}
+        <tr>
+          <td><span class="id-chip">#{{ i.id }}</span></td>
+          <td><span class="cell-person"><span class="avatar">{{ i.name|first|upper }}</span>{{ i.name }}</span></td>
+          <td class="cell-mono">{{ i.mobile }}</td>
+          <td><span class="pill pill-scheduled">{{ i.specialization }}</span></td>
+          <td>
+            <a href="{% url 'delete_doctor' i.id %}" class="btn btn-sm btn-soft-danger"
+               data-confirm="Delete Dr. {{ i.name }}? Their appointments will be removed too." data-confirm-title="Delete doctor?" data-confirm-ok="Delete">
+              <i class="fa-regular fa-trash-can"></i> Delete</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty">
+    <div class="empty-icon"><i class="fa-solid fa-user-doctor"></i></div>
+    <h4>No doctors yet</h4>
+    <p>Add the first doctor to start taking appointments.</p>
+    <a class="btn btn-primary" href="{% url 'add_doctor' %}"><i class="fa-solid fa-plus"></i> Add doctor</a>
+  </div>
+  {% endif %}
+</div>
 {% endblock %}

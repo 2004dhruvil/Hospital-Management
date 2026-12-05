@@ -1,93 +1,136 @@
 {% extends 'navigationbar.html' %}
 {% load static %}
+{% block title %}Book appointment{% endblock %}
+{% block page_title %}Book appointment{% endblock %}
 {% block body %}
 
-<style>
-.container.page-container {
-    background: rgba(15, 23, 42, 0.6);
-    backdrop-filter: blur(12px);
-    border-radius: 20px;
-    padding: 35px;
-    width: 100%;
-    max-width: 420px;
-    color: white;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
-    margin-bottom: 40px;
-    transition: all 0.3s ease;
-}
-
-.container.page-container:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
-}
-</style>
-
-<body class="appointment-bg">
-
-<div class="container page-container" style="max-width:480px;">
-    <h2 class="text-center">Book Appointment</h2>
-    <br>
-
-    {% if error == "yes" %}
-        <div class="alert alert-danger">Could not create appointment. Try again.</div>
-    {% endif %}
-
-    <form method="post">
-        {% csrf_token %}
-
-        <!-- Doctor Dropdown -->
-        <label>Doctor</label>
-        <select name="doctor" id="doctorSelect" class="form-control" required>
-            <option value="">Select doctor</option>
-            {% for d in doctors %}
-                <option value="{{ d.name }}">{{ d.name }} ({{ d.specialization }})</option>
-            {% endfor %}
-        </select>
-
-        <br>
-
-        <!-- Slots Dropdown -->
-        <label>Available Slots</label>
-        <select name="slot" id="slotSelect" class="form-control" required>
-            <option value="">Select slot</option>
-        </select>
-
-        <br>
-
-        <!-- Submit Button -->
-        <input type="submit" value="Book Appointment" class="form-control btn btn-primary">
-
-    </form>
+<div class="page-head" data-reveal>
+  <div>
+    <span class="eyebrow">Patient portal</span>
+    <h1>Book an appointment</h1>
+    <p>Choose a doctor, then pick one of their open slots.</p>
+  </div>
 </div>
 
+{% if error == "yes" %}
+<div class="alert alert-danger mb-4"><i class="fa-solid fa-circle-xmark"></i> Could not create the appointment. The slot may have just been taken. Please pick another.</div>
+{% endif %}
+
+<form method="post" id="bookForm">
+  {% csrf_token %}
+  <div class="grid grid-main">
+    <div>
+      <div class="steps" data-reveal>
+        <span class="step on" id="st1"><b>1</b> Doctor</span>
+        <span class="step" id="st2"><b>2</b> Time slot</span>
+        <span class="step" id="st3"><b>3</b> Confirm</span>
+      </div>
+
+      <div class="card mb-4" data-reveal>
+        <div class="card-head"><div><h3>Choose a doctor</h3><p>{{ doctors|length }} doctor{{ doctors|length|pluralize }} available</p></div></div>
+        {% if doctors %}
+        <div class="doc-pick">
+          {% for d in doctors %}
+          <div class="doc-opt">
+            <input type="radio" name="doctor" id="doc{{ d.id }}" value="{{ d.name }}" data-spec="{{ d.specialization }}" required>
+            <label for="doc{{ d.id }}">
+              <span class="avatar">{{ d.name|first|upper }}</span>
+              <span class="doc-meta"><strong>Dr. {{ d.name }}</strong><small>{{ d.specialization }}</small></span>
+              <i class="fa-solid fa-circle-check doc-check"></i>
+            </label>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty"><div class="empty-icon"><i class="fa-solid fa-user-doctor"></i></div><h4>No doctors yet</h4><p>Please check back later.</p></div>
+        {% endif %}
+      </div>
+
+      <div class="card" data-reveal>
+        <div class="card-head"><div><h3>Available slots</h3><p id="slotHint">Select a doctor to see their open times</p></div></div>
+        <div id="slotBox">
+          <div class="slot-placeholder"><i class="fa-regular fa-hand-pointer"></i>Pick a doctor above first.</div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="card summary" data-reveal>
+      <div class="card-head"><div><h3>Summary</h3><p>Check before booking</p></div></div>
+      <div class="summary-row"><span>Doctor</span><strong id="sumDoc">—</strong></div>
+      <div class="summary-row"><span>Specialization</span><strong id="sumSpec">—</strong></div>
+      <div class="summary-row"><span>Date</span><strong id="sumDate">—</strong></div>
+      <div class="summary-row"><span>Time</span><strong id="sumTime">—</strong></div>
+      <button type="submit" class="btn btn-primary btn-lg btn-block mt-3" id="bookBtn" disabled>
+        <i class="fa-regular fa-calendar-check"></i> Book appointment
+      </button>
+      <p class="text-muted mt-3 mb-0" style="font-size:13px"><i class="fa-solid fa-circle-info"></i> Your request stays <strong>Pending</strong> until the doctor accepts it.</p>
+    </aside>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
 <script>
-document.getElementById("doctorSelect").addEventListener("change", function() {
-    let doctor = this.value;
-    let slotSelect = document.getElementById("slotSelect");
+(function () {
+  var slotsUrl = "{% url 'get_doctor_slots' %}";
+  var box = document.getElementById('slotBox'), hint = document.getElementById('slotHint'), btn = document.getElementById('bookBtn');
+  var $ = function (id) { return document.getElementById(id); };
+  var days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
-    // Clear previous slots
-    slotSelect.innerHTML = '<option value="">Select slot</option>';
+  function fmtDate(iso) { var p = iso.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]); return days[d.getDay()] + ', ' + d.getDate() + ' ' + months[d.getMonth()] + ' ' + d.getFullYear(); }
+  function fmtTime(t) { var p = t.split(':'), h = +p[0], ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return h + ':' + p[1] + ' ' + ap; }
+  function step(n) { [1,2,3].forEach(function (i) { var s = $('st' + i); s.classList.toggle('on', i === n); s.classList.toggle('done', i < n); }); }
 
-    if (doctor === "") return;
+  function resetSummarySlot() { $('sumDate').textContent = '—'; $('sumTime').textContent = '—'; btn.disabled = true; }
 
-    fetch(`/get-slots/?doctor=${doctor}`)
-        .then(res => res.json())
-        .then(data => {
-            data.slots.forEach(s => {
-                let option = document.createElement("option");
-                option.value = s.id;
-                option.textContent = s.datetime;
-                slotSelect.appendChild(option);
-            });
+  document.querySelectorAll('input[name="doctor"]').forEach(function (r) {
+    r.addEventListener('change', function () {
+      $('sumDoc').textContent = 'Dr. ' + r.value; $('sumSpec').textContent = r.dataset.spec || '—';
+      resetSummarySlot(); step(2); loadSlots(r.value);
+    });
+  });
 
-            if (data.slots.length === 0) {
-                let option = document.createElement("option");
-                option.textContent = "No slots available";
-                option.disabled = true;
-                slotSelect.appendChild(option);
-            }
+  function loadSlots(doctor) {
+    hint.textContent = 'Loading open times…';
+    box.innerHTML = '<div class="slot-list"><span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span></div>';
+    fetch(slotsUrl + '?doctor=' + encodeURIComponent(doctor))
+      .then(function (res) { return res.json(); })
+      .then(function (data) { render(data.slots || []); })
+      .catch(function () { box.innerHTML = '<div class="slot-placeholder"><i class="fa-solid fa-triangle-exclamation"></i>Could not load slots. Try again.</div>'; hint.textContent = ''; });
+  }
+
+  function render(slots) {
+    if (!slots.length) {
+      hint.textContent = 'No open slots right now';
+      box.innerHTML = '<div class="slot-placeholder"><i class="fa-regular fa-calendar-xmark"></i>No slots available for this doctor. Try another doctor.</div>';
+      return;
+    }
+    hint.textContent = slots.length + ' open slot' + (slots.length > 1 ? 's' : '');
+    var groups = {}, order = [];
+    slots.forEach(function (s) {
+      var parts = String(s.datetime).split(' '), d = parts[0], t = parts[1] || '';
+      if (!groups[d]) { groups[d] = []; order.push(d); }
+      groups[d].push({ id: s.id, t: t, d: d });
+    });
+    box.innerHTML = '';
+    order.forEach(function (d) {
+      var wrap = document.createElement('div'); wrap.className = 'slot-day';
+      var h = document.createElement('h6'); h.textContent = fmtDate(d); wrap.appendChild(h);
+      var list = document.createElement('div'); list.className = 'slot-list';
+      groups[d].forEach(function (s) {
+        var el = document.createElement('span'); el.className = 'slot';
+        el.innerHTML = '<input type="radio" name="slot" required id="sl' + s.id + '" value="' + s.id + '"><label for="sl' + s.id + '"><i class="fa-regular fa-clock"></i> ' + fmtTime(s.t) + '</label>';
+        el.querySelector('input').addEventListener('change', function () {
+          $('sumDate').textContent = fmtDate(s.d); $('sumTime').textContent = fmtTime(s.t); btn.disabled = false; step(3);
         });
-});
+        list.appendChild(el);
+      });
+      wrap.appendChild(list); box.appendChild(wrap);
+    });
+    if (window.gsap && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      gsap.from(box.querySelectorAll('.slot'), { y: 10, opacity: 0, duration: .4, ease: 'power3.out', stagger: .035 });
+    }
+  }
+})();
 </script>
-
 {% endblock %}

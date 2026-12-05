@@ -1,55 +1,55 @@
 {% extends 'navigationbar.html' %}
 {% load static %}
+{% block title %}Appointments{% endblock %}
+{% block page_title %}Appointments{% endblock %}
 {% block body %}
-<body class="doctor-bg">
 
-<div class='container page-container'>
-    <h2 class='text-center'>All Appointments</h2>
-    <br>
+<div class="page-head" data-reveal>
+  <div>
+    <span class="eyebrow">Doctor workspace</span>
+    <h1>All appointments</h1>
+    <p>Accept or reject new requests, and mark visits complete once they're done.</p>
+  </div>
+</div>
+
+<div class="card card-flush" data-reveal>
+  {% if appointments %}
+  <div class="table-wrap">
     <table class="table table-hover" id="example">
-        <thead>
-            <tr>
-                <th>Patient</th>
-                <th>Date</th>
-                <th>Time</th>
-                <th>Status</th>
-                <th>Action</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for a in appointments %}
-            <tr>
-                <td>{{ a.patient.name }}</td>
-                <td>{{ a.date1 }}</td>
-                <td>{{ a.time1 }}</td>
-                <td>
-                    {% if a.status == "Pending" %}
-                        <span class="badge bg-warning text-dark">Pending</span>
-                    {% elif a.status == "Scheduled" %}
-                        <span class="badge bg-info text-dark">Scheduled</span>
-                    {% elif a.status == "Rejected" %}
-                        <span class="badge bg-danger">Rejected</span>
-                    {% elif a.status == "Completed" %}
-                        <span class="badge bg-success">Completed</span>
-                    {% else %}
-                        <span class="badge bg-secondary">{{ a.status }}</span>
-                    {% endif %}
-                </td>
-                <td>
-                    {% if a.status == "Pending" %}
-                        <a class="btn btn-sm btn-success" href="{% url 'doctor_accept_appointment' a.id %}">Accept</a>
-                        <a class="btn btn-sm btn-danger" href="{% url 'doctor_reject_appointment' a.id %}">Reject</a>
-                    {% elif a.status == "Scheduled" %}
-                        <a class="btn btn-sm btn-primary" href="{% url 'doctor_complete_appointment' a.id %}">Mark Completed</a>
-                    {% else %}
-                        <em>No action</em>
-                    {% endif %}
-                </td>
-            </tr>
-            {% empty %}
-            <tr><td colspan="5">No appointments found.</td></tr>
-            {% endfor %}
-        </tbody>
+      <thead>
+        <tr><th>Patient</th><th>Date</th><th>Time</th><th>Status</th><th class="no-sort">Action</th></tr>
+      </thead>
+      <tbody>
+        {% for a in appointments %}
+        <tr>
+          <td><span class="cell-person"><span class="avatar">{{ a.patient.name|first|upper }}</span><span>{{ a.patient.name }}<small>{{ a.patient.mobile|default:"No phone" }}</small></span></span></td>
+          <td class="cell-mono" data-order="{{ a.date1|date:'Y-m-d' }}">{{ a.date1|date:"d M Y" }}</td>
+          <td class="cell-mono">{{ a.time1|time:"h:i A" }}</td>
+          <td><span class="pill pill-{{ a.status|lower }}">{{ a.status }}</span></td>
+          <td>
+            <div class="row-actions">
+            {% if a.status == "Pending" %}
+              <a class="btn btn-sm btn-soft-success" href="{% url 'doctor_accept_appointment' a.id %}"><i class="fa-solid fa-check"></i> Accept</a>
+              <a class="btn btn-sm btn-soft-danger" href="{% url 'doctor_reject_appointment' a.id %}"><i class="fa-solid fa-xmark"></i> Reject</a>
+            {% elif a.status == "Scheduled" %}
+              <a class="btn btn-sm btn-soft-teal" href="{% url 'doctor_complete_appointment' a.id %}"><i class="fa-solid fa-flag-checkered"></i> Mark completed</a>
+            {% else %}
+              <span class="cell-muted" style="font-size:13px">No action</span>
+            {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
     </table>
+  </div>
+  {% else %}
+  <div class="empty">
+    <div class="empty-icon"><i class="fa-regular fa-calendar"></i></div>
+    <h4>No appointments found</h4>
+    <p>When patients book one of your slots, it'll show up here.</p>
+    <a class="btn btn-primary" href="{% url 'doctor_availability' %}"><i class="fa-regular fa-clock"></i> Add availability</a>
+  </div>
+  {% endif %}
 </div>
 {% endblock %}

@@ -1,47 +1,41 @@
-{% extends 'navigationbar.html'  %}
- {% load static%}
- {%block body %}
-<body class="contact-bg">
-
-<style>
-    .mydivstyle:hover{
-    box-shadow: 0 0 20px 0 black;
-    transform:translateY(-20px) ;
-}
-</style>
-
-
-
-<div class='container page-container'>
-<h2 class='text-center' >Contact US</h2>
-<br>
-
-<div class="row mt-5 text-center">
-    <div class ="col-lg-3 col-sm-6 mydivstyle card">
-        <h4><i class="fas fa-phone-square"></i> Contact</h4>
-        <p class="mt-3 font-weight-bold"><a  class="text-danger"href="tel:+91 9106946182">+91 9106946182</a></p>
-
+{% extends 'navigationbar.html' %}
+{% load static %}
+{% block title %}Contact us{% endblock %}
+{% block page_title %}Contact us{% endblock %}
+{% block body %}
+<div class="page-wrap">
+  <div class="page-head" data-reveal>
+    <div>
+      <span class="eyebrow">Contact us</span>
+      <h1>We're here to help.</h1>
+      <p>Call, write or visit us during office hours.</p>
     </div>
+  </div>
 
-     <div class ="col-lg-3 col-sm-6 mydivstyle card">
-        <h4><i class="fas fa-envelope"></i> Send Email</h4>
-        <p class="mt-3 font-weight-bold"><a  class="text-danger"href="mailto:djdesai207@gmail.com">djdesai207@gmail.com</a></p>
- </div>
-
-  <div class ="col-lg-3 col-sm-6 mydivstyle card">
-        <h4><i class="fas fa-address-card"></i> Office Address</h4>
-        <p class="mt-3 font-weight-bold"><a  class="text-danger"href="http://maps.google.com/maps?q=blueoven+Bodakdev"> blueoven Bodakdev</a></p>
- </div>
-
-<div class ="col-lg-3 col-sm-6 mydivstyle card">
-        <h4><i class="fas fa-address-card"></i> Office Hours</h4>
-        <p class="mt-3 font-weight-bold text-danger">9:00 AM to 7:00PM </p>
- </div>
-
-
-</div>
-
-
-
+  <div class="grid grid-4">
+    <a class="card card-hover stat contact-card" href="tel:+919106946182" data-reveal>
+      <span class="stat-icon brand"><i class="fa-solid fa-phone"></i></span>
+      <i class="fa-solid fa-arrow-up-right-from-square stat-go"></i>
+      <h4>Contact</h4>
+      <span class="val">+91 9106946182</span>
+    </a>
+    <a class="card card-hover stat contact-card" href="mailto:djdesai207@gmail.com" data-reveal>
+      <span class="stat-icon teal"><i class="fa-regular fa-envelope"></i></span>
+      <i class="fa-solid fa-arrow-up-right-from-square stat-go"></i>
+      <h4>Send email</h4>
+      <span class="val">djdesai207@gmail.com</span>
+    </a>
+    <a class="card card-hover stat contact-card" href="http://maps.google.com/maps?q=blueoven+Bodakdev" target="_blank" rel="noopener" data-reveal>
+      <span class="stat-icon amber"><i class="fa-solid fa-location-dot"></i></span>
+      <i class="fa-solid fa-arrow-up-right-from-square stat-go"></i>
+      <h4>Office address</h4>
+      <span class="val">blueoven Bodakdev</span>
+    </a>
+    <div class="card card-hover stat contact-card" data-reveal>
+      <span class="stat-icon green"><i class="fa-regular fa-clock"></i></span>
+      <h4>Office hours</h4>
+      <span class="val">9:00 AM – 7:00 PM</span>
+    </div>
+  </div>
 </div>
 {% endblock %}

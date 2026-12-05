@@ -1,43 +1,70 @@
 {% extends 'navigationbar.html' %}
 {% load static %}
+{% block title %}Welcome{% endblock %}
+{% block page_title %}Welcome{% endblock %}
 {% block body %}
-<body class="dashboard-bg">
 
-<div class='container page-container'>
-    <h2 class='text-center'>Welcome</h2>
-    <p class='text-center'>Please choose your role to continue.</p>
-    <div class="row mt-4">
-        <div class="col-md-4 offset-md-2 text-center card stat-card card-theme-doctor" style="background:linear-gradient(135deg,#34d399,#059669);">
-            <div class="role-icon mb-3">
-                <i class="fas fa-stethoscope fa-3x text-primary"></i>
-            </div>
-            <h4>Doctor</h4>
-            <p class="text-muted">Medical professionals</p>
-            <a class="btn" href="{% url 'doctor_login' %}">Doctor Login</a>
-        </div>
-        <div class="col-md-4 text-center card stat-card card-theme-patient" style="background:linear-gradient(135deg,#fb7185,#ef4444);">
-            <div class="role-icon mb-3">
-                <i class="fas fa-user-injured fa-3x text-success"></i>
-            </div>
-            <h4>Patient</h4>
-            <p class="text-muted">Patients and visitors</p>
-            <div class="mt-2">
-                <a class="btn" href="{% url 'patient_login' %}">Patient Login</a>
-                <a class="btn" href="{% url 'patient_register' %}">Patient Register</a>
-            </div>
-        </div>
-
-        <div class="col-md-4 text-center card stat-card card-theme-admin" style="background:linear-gradient(135deg,#fdba74,#f97316);">
-            <div class="role-icon mb-3">
-                <i class="fas fa-user-shield fa-3x text-danger"></i>
-            </div>
-            <h4>Admin</h4>
-            <p class="text-muted">System administrators</p>
-            <a class="btn btn-danger mt-2" href="{% url 'login' %}">Admin Login</a>
-        </div>
+<section class="hero">
+  <div>
+    <span class="badge-line" data-reveal><i class="fa-solid fa-plus"></i> Hospital Management System</span>
+    <h1 class="split-words">Care, booked <span class="accent">without</span> the queue.</h1>
+  </div>
+  <div class="hero-side" data-reveal>
+    <p>One place for patients to book visits, doctors to manage their day, and administrators to keep records in order.</p>
+    <div class="page-actions">
+      <a class="btn btn-primary btn-lg" href="{% url 'patient_book_appointment' %}">Book an appointment <i class="fa-solid fa-arrow-right arrow"></i></a>
+      <a class="btn btn-ghost btn-lg" href="{% url 'patient_register' %}">Create account</a>
     </div>
-</div>
+  </div>
+</section>
+
+<section class="roles" aria-label="Choose your role">
+  <article class="role-card featured tilt" data-reveal>
+    <span class="role-ic"><i class="fa-solid fa-user"></i></span>
+    <div>
+      <h3>Patient</h3>
+      <p>Patients and visitors</p>
+    </div>
+    <ul>
+      <li><i class="fa-solid fa-check"></i>Book from a doctor's open slots</li>
+      <li><i class="fa-solid fa-check"></i>Reschedule or cancel in a click</li>
+      <li><i class="fa-solid fa-check"></i>Read your doctor's notes</li>
+    </ul>
+    <div class="role-cta">
+      <a class="btn btn-light" href="{% url 'patient_login' %}">Patient login <i class="fa-solid fa-arrow-right arrow"></i></a>
+      <a class="btn btn-outline-light" href="{% url 'patient_register' %}">Register</a>
+    </div>
+  </article>
+
+  <article class="role-card tilt" data-reveal>
+    <span class="role-ic stat-icon teal"><i class="fa-solid fa-stethoscope"></i></span>
+    <div>
+      <h3>Doctor</h3>
+      <p>Medical professionals</p>
+    </div>
+    <ul>
+      <li><i class="fa-solid fa-check"></i>Accept or reject requests</li>
+      <li><i class="fa-solid fa-check"></i>Publish your availability</li>
+    </ul>
+    <div class="role-cta">
+      <a class="btn btn-dark" href="{% url 'doctor_login' %}">Doctor login <i class="fa-solid fa-arrow-right arrow"></i></a>
+    </div>
+  </article>
+
+  <article class="role-card tilt" data-reveal>
+    <span class="role-ic stat-icon ink"><i class="fa-solid fa-user-shield"></i></span>
+    <div>
+      <h3>Admin</h3>
+      <p>System administrators</p>
+    </div>
+    <ul>
+      <li><i class="fa-solid fa-check"></i>Manage doctors and patients</li>
+      <li><i class="fa-solid fa-check"></i>Export records to Excel, CSV, PDF</li>
+    </ul>
+    <div class="role-cta">
+      <a class="btn btn-ghost" href="{% url 'login' %}">Admin login <i class="fa-solid fa-arrow-right arrow"></i></a>
+    </div>
+  </article>
+</section>
 
 {% endblock %}
-
-

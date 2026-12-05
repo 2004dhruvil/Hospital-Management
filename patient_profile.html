@@ -1,37 +1,50 @@
 {% extends 'navigationbar.html' %}
 {% load static %}
+{% block title %}My profile{% endblock %}
+{% block page_title %}My profile{% endblock %}
 {% block body %}
-<body class="add-patient-bg">
 
-<div class="container page-container" style="max-width:520px;">
-    <h2 class="text-center">My Profile</h2>
-    <br>
-    {% if success %}
-    <div class="alert alert-success">Profile updated.</div>
-    {% endif %}
-    <form method="post">
-        {% csrf_token %}
-        <label>Name</label>
-        <input name="name" class="form-control" value="{{ patient.name }}" required>
-
-        <label>Gender</label>
-        <select name="gender" class="form-control" required>
-            <option value="Male" {% if patient.gender == 'Male' %}selected{% endif %}>Male</option>
-            <option value="Female" {% if patient.gender == 'Female' %}selected{% endif %}>Female</option>
-            <option value="Other" {% if patient.gender == 'Other' %}selected{% endif %}>Other</option>
-        </select>
-
-        <label>Mobile</label>
-        <input name="mobile" class="form-control" value="{{ patient.mobile }}">
-
-        <label>Address</label>
-        <input name="address" class="form-control" value="{{ patient.address }}" required>
-
-        <br>
-        <input type="submit" value="Save" class="form-control btn btn-primary">
-    </form>
+<div class="page-head" data-reveal>
+  <div>
+    <span class="eyebrow">Patient portal</span>
+    <h1>My profile</h1>
+    <p>Keep your contact details current so the hospital can reach you.</p>
+  </div>
 </div>
 
+<form method="post" class="card form-card" data-reveal>
+  {% csrf_token %}
+  {% if success %}<div class="alert alert-success mb-3"><i class="fa-solid fa-circle-check"></i> Profile updated.</div>{% endif %}
+
+  <div class="d-flex align-items-center mb-4" style="gap:14px">
+    <span class="avatar" style="width:56px;height:56px;font-size:22px">{{ patient.name|first|upper }}</span>
+    <div><strong style="color:var(--ink);font-size:17px">{{ patient.name }}</strong><div class="text-muted" style="font-size:14px">@{{ request.user.username }}</div></div>
+  </div>
+
+  <div class="form-grid">
+    <div class="field span-2">
+      <label for="name">Name</label>
+      <div class="input-wrap"><i class="fa-regular fa-user"></i><input id="name" name="name" class="form-control" value="{{ patient.name }}" required></div>
+    </div>
+    <div class="field span-2">
+      <span class="field-label">Gender</span>
+      <div class="seg">
+        <input type="radio" id="g-m" name="gender" value="Male" {% if patient.gender == 'Male' %}checked{% endif %} required><label for="g-m"><i class="fa-solid fa-mars"></i> Male</label>
+        <input type="radio" id="g-f" name="gender" value="Female" {% if patient.gender == 'Female' %}checked{% endif %}><label for="g-f"><i class="fa-solid fa-venus"></i> Female</label>
+        <input type="radio" id="g-o" name="gender" value="Other" {% if patient.gender == 'Other' %}checked{% endif %}><label for="g-o"><i class="fa-solid fa-genderless"></i> Other</label>
+      </div>
+    </div>
+    <div class="field">
+      <label for="mobile">Mobile</label>
+      <div class="input-wrap"><i class="fa-solid fa-phone"></i><input id="mobile" name="mobile" inputmode="numeric" class="form-control" value="{{ patient.mobile|default:'' }}"></div>
+    </div>
+    <div class="field">
+      <label for="address">Address</label>
+      <div class="input-wrap"><i class="fa-solid fa-location-dot"></i><input id="address" name="address" class="form-control" value="{{ patient.address }}" required></div>
+    </div>
+  </div>
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary btn-lg"><i class="fa-solid fa-check"></i> Save changes</button>
+  </div>
+</form>
 {% endblock %}
-
-

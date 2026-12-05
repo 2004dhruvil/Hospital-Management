@@ -1,47 +1,64 @@
 {% extends 'navigationbar.html' %}
 {% load static %}
+{% block title %}Add doctor{% endblock %}
+{% block page_title %}Add doctor{% endblock %}
 {% block body %}
 
-<body class="add-doctor-bg">
-<div class="container page-container" style="max-width:400px;">
-    <h2 class="text-center">Add Doctor</h2>
-    <br>
-
-    <form method="post">
-        {% csrf_token %}
-
-        <label>Doctor Name</label>
-        <input type="text" class="form-control" name="name" required>
-
-        <label>Contact</label>
-        <input type="text" class="form-control" name="contact" required>
-
-        <label>Specialization</label>
-        <input type="text" class="form-control" name="specialization" required>
-
-        <label>Login Username</label>
-        <input type="text" class="form-control" name="username" required>
-
-        <label>Password</label>
-        <input type="password" class="form-control" name="password" required>
-
-        <br>
-
-        <input type="submit" value="submit" class="form-control btn btn-primary">
-    </form>
+<div class="page-head" data-reveal>
+  <div>
+    <span class="eyebrow">Doctors</span>
+    <h1>Add a doctor</h1>
+    <p>This creates the doctor profile and the login they'll use on the doctor portal.</p>
+  </div>
+  <div class="page-actions"><a class="btn btn-ghost" href="{% url 'view_doctor' %}"><i class="fa-solid fa-list"></i> All doctors</a></div>
 </div>
 
+<form method="post" class="card form-card" data-reveal>
+  {% csrf_token %}
+  {% if error == "yes" %}<div class="alert alert-danger mb-3"><i class="fa-solid fa-circle-xmark"></i> Something went wrong. The username may already be taken.</div>{% endif %}
+
+  <h3 style="font-size:16px" class="mb-3">Profile</h3>
+  <div class="form-grid">
+    <div class="field span-2">
+      <label for="name">Doctor name</label>
+      <div class="input-wrap"><i class="fa-solid fa-user-doctor"></i><input id="name" type="text" class="form-control" name="name" placeholder="e.g. Asha Mehta" required></div>
+    </div>
+    <div class="field">
+      <label for="contact">Contact</label>
+      <div class="input-wrap"><i class="fa-solid fa-phone"></i><input id="contact" type="text" inputmode="numeric" class="form-control" name="contact" placeholder="Mobile number" required></div>
+    </div>
+    <div class="field">
+      <label for="specialization">Specialization</label>
+      <div class="input-wrap"><i class="fa-solid fa-stethoscope"></i><input id="specialization" type="text" class="form-control" name="specialization" placeholder="e.g. Cardiology" list="specs" required></div>
+      <datalist id="specs"><option>General Medicine</option><option>Cardiology</option><option>Orthopedics</option><option>Pediatrics</option><option>Dermatology</option><option>Neurology</option><option>Gynecology</option><option>ENT</option></datalist>
+    </div>
+  </div>
+
+  <hr class="my-4">
+  <h3 style="font-size:16px" class="mb-3">Login</h3>
+  <div class="form-grid">
+    <div class="field">
+      <label for="username">Login username</label>
+      <div class="input-wrap"><i class="fa-solid fa-at"></i><input id="username" type="text" class="form-control" name="username" placeholder="Unique username" required></div>
+    </div>
+    <div class="field">
+      <label for="password">Password</label>
+      <div class="input-wrap"><i class="fa-solid fa-lock"></i><input id="password" type="password" class="form-control" name="password" placeholder="Set a password" required></div>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary btn-lg"><i class="fa-solid fa-check"></i> Save doctor</button>
+    <a class="btn btn-ghost btn-lg" href="{% url 'view_doctor' %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
 {% if error == "no" %}
 <script>
-    alert('Doctor Added Successfully');
-    window.location = "{% url 'view_doctor' %}";
+  hmsToast('Doctor added successfully');
+  setTimeout(function(){ window.location = "{% url 'view_doctor' %}"; }, 1300);
 </script>
 {% endif %}
-
-{% if error == "yes" %}
-<script>
-    alert('Something Went Wrong!');
-</script>
-{% endif %}
-
 {% endblock %}

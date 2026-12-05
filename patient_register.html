@@ -1,68 +1,78 @@
 {% extends 'navigationbar.html' %}
 {% load static %}
+{% block title %}Patient registration{% endblock %}
+{% block page_title %}Patient registration{% endblock %}
 {% block body %}
 
-<style>
-        .container.page-container {
-            background: rgba(15, 23, 42, 0.6);
-        backdrop-filter: blur(12px);
-        border-radius: 20px;
-        padding: 35px;
-        width: 100%;
-        max-width: 420px;
-        color: white;
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
-        margin-bottom: 40px;
-        transition: all 0.3s ease;
-    }
+<section class="auth">
+  <aside class="auth-aside" data-reveal>
+    <div>
+      <span class="eyebrow">Create your account</span>
+      <h2>Two minutes now, no queues later.</h2>
+      <p>Register once to book appointments with our doctors and keep your visits in one place.</p>
+    </div>
+    <ul class="auth-points">
+      <li><i class="fa-regular fa-calendar-plus"></i> Book from open slots</li>
+      <li><i class="fa-regular fa-bell"></i> See when a visit is confirmed</li>
+      <li><i class="fa-regular fa-id-card"></i> Update your details anytime</li>
+    </ul>
+  </aside>
 
-    .container.page-container:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
-    }
+  <div class="auth-form" data-reveal>
+    <h1>Patient registration</h1>
+    <p class="lead-sm">Already registered? <a href="{% url 'patient_login' %}">Sign in instead</a></p>
 
-</style>
-
-<body class="add-patient-bg">
-
-<div class="container page-container" style="max-width:520px;">
-    <h2 class="text-center">Patient Registration</h2>
-    <br>
     {% if error == "exists" %}
-    <div class="alert alert-warning">Username already exists. Please choose another.</div>
+    <div class="alert alert-warning mb-3"><i class="fa-solid fa-triangle-exclamation"></i> Username already exists. Please choose another.</div>
     {% elif error == "yes" %}
-    <div class="alert alert-danger">Could not create account. Try again.</div>
+    <div class="alert alert-danger mb-3"><i class="fa-solid fa-circle-xmark"></i> Could not create account. Try again.</div>
     {% endif %}
+
     <form method="post">
-        {% csrf_token %}
-        <label for="name">Full Name</label>
-        <input id="name" name="name" type="text" class="form-control" required>
-
-        <label for="username">Username</label>
-        <input id="username" name="username" type="text" class="form-control" required>
-
-        <label for="password">Password</label>
-        <input id="password" name="password" type="password" class="form-control" required>
-
-        <label for="gender">Gender</label>
-        <select id="gender" name="gender" class="form-control" required>
-            <option value="">Select gender</option>
-            <option value="Male">Male</option>
-            <option value="Female">Female</option>
-            <option value="Other">Other</option>
-        </select>
-
-        <label for="mobile">Mobile</label>
-        <input id="mobile" name="mobile" type="tel" class="form-control">
-
-        <label for="address">Address</label>
-        <input id="address" name="address" type="text" class="form-control" required>
-
-        <br>
-        <input type="submit" value="Register" class="form-control btn btn-primary">
+      {% csrf_token %}
+      <div class="form-grid">
+        <div class="field span-2">
+          <label for="name">Full name</label>
+          <div class="input-wrap"><i class="fa-regular fa-user"></i>
+            <input id="name" name="name" type="text" class="form-control" placeholder="e.g. Kiran Patel" required>
+          </div>
+        </div>
+        <div class="field">
+          <label for="username">Username</label>
+          <div class="input-wrap"><i class="fa-solid fa-at"></i>
+            <input id="username" name="username" type="text" class="form-control" placeholder="Choose a username" required>
+          </div>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="input-wrap"><i class="fa-solid fa-lock"></i>
+            <input id="password" name="password" type="password" class="form-control" placeholder="Create a password" required>
+          </div>
+        </div>
+        <div class="field span-2">
+          <span class="field-label">Gender</span>
+          <div class="seg">
+            <input type="radio" id="g-m" name="gender" value="Male" required><label for="g-m"><i class="fa-solid fa-mars"></i> Male</label>
+            <input type="radio" id="g-f" name="gender" value="Female"><label for="g-f"><i class="fa-solid fa-venus"></i> Female</label>
+            <input type="radio" id="g-o" name="gender" value="Other"><label for="g-o"><i class="fa-solid fa-genderless"></i> Other</label>
+          </div>
+        </div>
+        <div class="field">
+          <label for="mobile">Mobile <span class="text-muted" style="font-weight:500">(optional)</span></label>
+          <div class="input-wrap"><i class="fa-solid fa-phone"></i>
+            <input id="mobile" name="mobile" type="tel" inputmode="numeric" class="form-control" placeholder="10-digit number">
+          </div>
+        </div>
+        <div class="field">
+          <label for="address">Address</label>
+          <div class="input-wrap"><i class="fa-solid fa-location-dot"></i>
+            <input id="address" name="address" type="text" class="form-control" placeholder="Area, city" required>
+          </div>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-lg btn-block mt-4">Create account <i class="fa-solid fa-arrow-right arrow"></i></button>
     </form>
-</div>
+  </div>
+</section>
 
 {% endblock %}
-
-
